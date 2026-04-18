@@ -1,8 +1,8 @@
 from flask import Flask, render_template, request, jsonify
 import pandas as pd
 from sklearn.model_selection import train_test_split
-from sklearn.feature_extraction.text import CountVectorizer
-from sklearn.naive_bayes import MultinomialNB
+from sklearn.feature_extraction.text import TfidfVectorizer
+from sklearn.linear_model import LogisticRegression
 
 app = Flask(__name__)
 
@@ -17,11 +17,11 @@ except Exception as e:
     df = pd.DataFrame({'text': ['spam message', 'ham message'], 'label': [1, 0]})
 
 # Convert text to numbers and train model
-cv = CountVectorizer(stop_words='english')
+cv = TfidfVectorizer(stop_words='english', ngram_range=(1,2))
 X_cv = cv.fit_transform(df['text'])
 y = df['label']
 
-model = MultinomialNB()
+model = LogisticRegression(class_weight='balanced')
 model.fit(X_cv, y)
 
 @app.route('/')
